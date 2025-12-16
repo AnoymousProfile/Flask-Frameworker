@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Art Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AI Art Generator</h1>
+            <p class="subtitle">Transform your ideas into stunning artwork with AI</p>
+        </header>
+
+        <main>
+            <section class="generator-section">
+                <div class="input-group">
+                    <label for="prompt">Describe your image</label>
+                    <textarea id="prompt" placeholder="A serene Japanese garden at sunset with cherry blossoms falling gently onto a koi pond..." rows="4"></textarea>
+                </div>
+
+                <div class="options-row">
+                    <div class="option-group">
+                        <label for="style">Art Style</label>
+                        <select id="style">
+                            {% for key, value in art_styles.items() %}
+                            <option value="{{ key }}">{{ key.replace('_', ' ').title() }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="option-group">
+                        <label for="mood">Mood</label>
+                        <select id="mood">
+                            {% for key, value in moods.items() %}
+                            <option value="{{ key }}">{{ key.title() }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="option-group">
+                        <label for="size">Image Size</label>
+                        <select id="size">
+                            <option value="1024x1024">Square (1024x1024)</option>
+                            <option value="1792x1024">Landscape (1792x1024)</option>
+                            <option value="1024x1792">Portrait (1024x1792)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button id="generate-btn" class="generate-btn">
+                    <span class="btn-text">Generate Art</span>
+                    <span class="loading-spinner hidden"></span>
+                </button>
+            </section>
+
+            <section id="result-section" class="result-section hidden">
+                <h2>Generated Image</h2>
+                <div class="image-container">
+                    <img id="generated-image" src="" alt="Generated artwork">
+                </div>
+                <div class="image-info">
+                    <p id="revised-prompt"></p>
+                </div>
+                <div class="image-actions">
+                    <a id="download-btn" href="" download="ai-artwork.png" class="action-btn download-btn">Download Image</a>
+                    <button id="regenerate-btn" class="action-btn regenerate-btn">Generate Another</button>
+                </div>
+            </section>
+
+            <section id="history-section" class="history-section">
+                <h2>Recent Generations</h2>
+                <div id="history-grid" class="history-grid">
+                    <p class="empty-history">Your generated images will appear here</p>
+                </div>
+            </section>
+
+            <section class="examples-section">
+                <h2>Example Prompts</h2>
+                <p class="examples-intro">Click on any example to try it</p>
+                <div class="examples-grid">
+                    {% for example in example_prompts %}
+                    <div class="example-card" data-prompt="{{ example.prompt }}" data-style="{{ example.style }}">
+                        <h3>{{ example.title }}</h3>
+                        <p>{{ example.prompt[:80] }}{% if example.prompt|length > 80 %}...{% endif %}</p>
+                        <span class="style-tag">{{ example.style.replace('_', ' ').title() }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Powered by OpenAI DALL-E 3</p>
+        </footer>
+    </div>
+
+    <div id="error-toast" class="error-toast hidden">
+        <span id="error-message"></span>
+        <button id="close-toast">&times;</button>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
