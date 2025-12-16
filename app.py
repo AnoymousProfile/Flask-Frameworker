@@ -82,8 +82,9 @@ def generate_image():
             n=1
         )
         
-        image_url = response.data[0].url
-        revised_prompt = response.data[0].revised_prompt
+        image_data = response.data[0]
+        image_url = image_data.url if image_data else ""
+        revised_prompt = image_data.revised_prompt if image_data else ""
         
         image_id = str(uuid.uuid4())[:8]
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
