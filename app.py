@@ -8,7 +8,8 @@ from openai import OpenAI
 app = Flask(__name__)
 app.secret_key = os.environ.get("SESSION_SECRET", "dev-secret-key")
 
-client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
+openai_api_key = os.environ.get("OPENAI_API_KEY")
+client = OpenAI(api_key=openai_api_key) if openai_api_key else None
 
 generated_images_dir = "static/generated"
 os.makedirs(generated_images_dir, exist_ok=True)
@@ -59,8 +60,13 @@ def index():
 
 @app.route("/generate", methods=["POST"])
 def generate_image():
+    if not client:
+        return jsonify({"error": "OpenAI API key is not configured. Please add your OPENAI_API_KEY in the Secrets tab."}), 400
+    
     try:
         data = request.json
+        if not data:
+            return jsonify({"error": "Invalid request data"}), 400
         prompt = data.get("prompt", "").strip()
         style = data.get("style", "photorealistic")
         mood = data.get("mood", "vibrant")
